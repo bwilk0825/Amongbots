@@ -63,6 +63,12 @@ input[type=range]{width:100%;accent-color:#7fe3d4}
 .sw.sel{border-color:#fff;box-shadow:0 0 0 2px #000,0 0 12px #fff}
 .sw.taken{opacity:.35;cursor:not-allowed}
 .cosgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.coinbar{background:#1b2436;border-radius:10px;padding:8px 10px;margin:2px 0 10px}
+.coinbar b{color:#ffe66d}
+.cos.locked canvas{filter:grayscale(.75) brightness(.6)}
+.cos .pr{display:block;font-size:11px;color:#ffd257;margin-top:2px}
+.cos.armed{outline:2px solid #ffd257}
+#acc-profile{background:#1b2436;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;line-height:1.7}
 .cos{aspect-ratio:1;background:#141a26;border:2px solid #2b3549;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
 .cos:hover{border-color:#7fe3d4}
 .cos.sel{border-color:#ffe66d;box-shadow:0 0 10px rgba(255,230,109,.4)}
@@ -191,10 +197,10 @@ body.touch #joystick{display:block}
     <div id="lobby-panel" class="panel">
       <div class="tabs" id="lobby-tabs">
         <button class="tab on" data-tab="play">Play</button>
-        <button class="tab" data-tab="hats">Hats</button>
-        <button class="tab" data-tab="pets">Pets</button>
+        <button class="tab" data-tab="locker">Locker</button>
         <button class="tab" data-tab="settings">Setup</button>
-        <button class="tab" data-tab="online">Online</button>
+        <button class="tab" data-tab="online">Play Together</button>
+        <button class="tab" data-tab="account">Account</button>
         <button class="tab" data-tab="new">New</button>
       </div>
       <div class="pane on" id="pane-play">
@@ -213,8 +219,30 @@ body.touch #joystick{display:block}
         <h3>Your record</h3>
         <div id="stats-box"></div>
       </div>
-      <div class="pane" id="pane-hats"><h2>Hats</h2><div id="hatgrid" class="cosgrid"></div></div>
-      <div class="pane" id="pane-pets"><h2>Pets</h2><div id="petgrid" class="cosgrid"></div></div>
+      <div class="pane" id="pane-locker">
+        <h2>Locker &amp; Shop</h2>
+        <div class="coinbar">Coins: <b class="coins-val">0</b><span class="hint"> — earn more by doing tasks (+5), winning (+40), losing (+10) and impostor kills (+15)</span></div>
+        <h3>Skins</h3><div id="skingrid" class="cosgrid"></div>
+        <h3>Hats</h3><div id="hatgrid" class="cosgrid"></div>
+        <h3>Pets</h3><div id="petgrid" class="cosgrid"></div>
+      </div>
+      <div class="pane" id="pane-account">
+        <h2>Account</h2>
+        <div id="acc-guest">
+          <p class="hint">Sign in with email to save coins, items and stats online, and to play Online rooms with friends on any network. You can also keep playing as a guest — everything stays on this device.</p>
+          <input id="in-email" type="email" placeholder="Email" maxlength="60" autocomplete="off">
+          <input id="in-pass" type="password" placeholder="Password (6+ characters)" maxlength="40">
+          <div class="row2">
+            <button id="btn-signin" class="btn small primary">Sign in</button>
+            <button id="btn-signup" class="btn small">Create account</button>
+          </div>
+          <div class="hint" id="acc-hint"></div>
+        </div>
+        <div id="acc-user" class="hidden">
+          <div id="acc-profile"></div>
+          <button id="btn-signout" class="btn small danger">Sign out</button>
+        </div>
+      </div>
       <div class="pane" id="pane-settings">
         <h2>Game setup</h2>
         <div id="settings-rows"></div>
@@ -258,6 +286,15 @@ body.touch #joystick{display:block}
             <button id="btn-copy-answer" class="btn small">Copy again</button>
             <div class="hint" id="join-hint">Paste the invite code first.</div>
           </div>
+        </div>
+        <div class="mp-card" id="card-fb">
+          <h3>Online anywhere — 5-digit room code</h3>
+          <p class="hint">Works even when you and your friends are on different networks — data flows through your Firebase project. Everyone needs an account (Account tab) and internet. This is the one to use from home.</p>
+          <div class="row2">
+            <button id="btn-fb-host" class="btn small primary">Host a room</button>
+            <span class="row2" style="gap:6px"><input id="in-fb-code" type="text" inputmode="numeric" maxlength="5" placeholder="Code" style="width:90px"><button id="btn-fb-join" class="btn small">Join</button></span>
+          </div>
+          <div class="hint" id="fb-hint"></div>
         </div>
         <button id="btn-mp-off" class="btn small danger hidden">Disconnect</button>
         <div class="hint">Advanced (optional)</div>
@@ -320,7 +357,8 @@ body.touch #joystick{display:block}
       <b>Impostor only:</b> Kill (Q), Sabotage (Tab) and Vent (F) with the arrow keys while venting.<br>
       <b>Spectating:</b> when you are dead, use N / B to jump between living players, or keep finishing tasks as a ghost.</p>
       <p>Buttons on the screen do everything the keyboard does, including on phones.</p>
-      <p><b>Play together:</b> on the lobby's Play Together tab — on one computer, open the game in a second window and the two link by themselves (no codes). With a friend on the same Wi-Fi, the host sends one invite code, the friend pastes it and sends a reply code back — the game connects directly between the two computers, no server involved.</p>
+      <p><b>Play together:</b> on the lobby's Play Together tab — on one computer, open the game in a second window and the two link by themselves (no codes). With a friend on the same Wi-Fi, the host sends one invite code, the friend pastes it and sends a reply code back — the game connects directly between the two computers, no server involved. With friends anywhere on the internet, use Online anywhere: everyone signs in (Account tab), the host gets a 5-digit room code, friends type it and Join — that one uses your Firebase project (see firebase-rules.txt for the one-time setup).</p>
+        <p><b>Customizing:</b> pick a color, hat, pet and skin on the Locker tab. Locked items are bought with coins you earn by playing: tasks +5, wins +40, finishing +10, kills +15. Sign in (Account tab) and your coins and items are saved online.</p>
     </div>
     <div style="text-align:center;margin-top:14px"><button id="btn-how-close" class="btn primary">Got it</button></div>
   </div>
@@ -442,12 +480,20 @@ SET_DEF.forEach(d=>{if(SET[d[0]]===undefined)SET[d[0]]=Array.isArray(d[3])?d[3][
 function saveSet(){try{localStorage.setItem(LS_SET,JSON.stringify(SET))}catch(e){}}
 const STATS=Object.assign({games:0,wins:0,losses:0,kills:0,tasksDone:0,meetings:0,ejected:0,emCalls:0,sabsFixed:0,bestKills:0},JSON.parse(localStorage.getItem(LS_STAT)||'{}'));
 function saveStats(){try{localStorage.setItem(LS_STAT,JSON.stringify(STATS))}catch(e){}}
-const COS={hat:0,pet:0};try{Object.assign(COS,JSON.parse(localStorage.getItem(LS_COS)||'{}'))}catch(e){}
-function saveCos(){try{localStorage.setItem(LS_COS,JSON.stringify(COS))}catch(e){}}
+const COS={hat:0,pet:0,skin:0,coins:300,ownH:[0,1,2,5,6,9],ownP:[0,1],ownS:[0]};
+try{Object.assign(COS,JSON.parse(localStorage.getItem(LS_COS)||'{}'))}catch(e){}
+COS.ownH=Array.isArray(COS.ownH)&&COS.ownH.length?COS.ownH:[0,1,2,5,6,9];COS.ownP=Array.isArray(COS.ownP)&&COS.ownP.length?COS.ownP:[0,1];COS.ownS=Array.isArray(COS.ownS)&&COS.ownS.length?COS.ownS:[0];if(typeof COS.coins!=='number'||isNaN(COS.coins))COS.coins=300;
+function saveCos(){try{localStorage.setItem(LS_COS,JSON.stringify(COS))}catch(e){}if(window.FB&&FB.user&&FB.saveCosRemote)FB.saveCosRemote();renderCoins()}
+function addCoins(n){COS.coins=Math.max(0,COS.coins+n);saveCos();renderCoins()}
+function renderCoins(){document.querySelectorAll('.coins-val').forEach(el=>el.textContent=COS.coins)}
 
 /* ---------------- hats & pets & personalities ---------------- */
 const HATS=['None','Party hat','Top hat','Crown','Chef hat','Flower','Beanie','Halo','Horns','Cap','Viking','Wizard','Cherry'];
 const PETS=['None','Mini crewmate','UFO','Doggy','Robot','Blob','Cat'];
+const SKINS=['Classic','Stripes','Dots','Neon','Golden','Rainbow','Shadow'];
+const HAT_PRICE=[0,0,0,200,250,0,150,400,300,120,350,500,250];
+const PET_PRICE=[0,0,400,400,500,350,450];
+const SKIN_PRICE=[0,150,150,300,500,800,400];
 const PERSONAS={aggressive:{caution:.8,chat:.6,voteCrew:.8},sneaky:{caution:1.4,chat:.4,voteCrew:.6},chatty:{caution:1,chat:1.8,voteCrew:.5},quiet:{caution:1.1,chat:.3,voteCrew:.4},detective:{caution:1.2,chat:1,voteCrew:.7},panicky:{caution:1.5,chat:1.2,voteCrew:.6}};
 const PERSONA_NAMES=Object.keys(PERSONAS);
 const COLORS=[['Red','#C51111'],['Blue','#132ED1'],['Green','#117F2D'],['Pink','#EE54BB'],['Orange','#F07D0D'],['Yellow','#F5F557'],['Black','#3F474E'],['White','#D6E0F0'],['Purple','#6B2FBB'],['Brown','#71491E'],['Cyan','#38FEDC'],['Lime','#50EF39'],['Rose','#ECC0D3'],['Banana','#F0E7A8'],['Gray','#8397B5'],['Tan','#928776'],['Coral','#EC7578'],['Maroon','#6B2B3C']];
@@ -597,6 +643,16 @@ function renderMap(){const g=mapCv.getContext('2d');g.clearRect(0,0,W,H);
 /* ---- characters ---- */
 const OUT='#0e0e1a';
 function bodyPath(g){g.beginPath();g.moveTo(-24,-16);g.bezierCurveTo(-31,-40,-27,-72,0,-72);g.bezierCurveTo(27,-72,31,-40,24,-16);g.bezierCurveTo(18,-7,-18,-7,-24,-16);g.closePath()}
+function drawSkin(g,skin,dir){ /* body patterns, clipped to the bean shape */
+  const now=performance.now()/1000;
+  g.save();bodyPath(g);g.clip();
+  if(skin===1){g.fillStyle='rgba(0,0,0,.18)';rr(g,-40,-70,80,10,4);g.fill();rr(g,-40,-44,80,10,4);g.fill();rr(g,-40,-18,80,10,4);g.fill()}
+  else if(skin===2){g.fillStyle='rgba(255,255,255,.35)';for(let r=0;r<3;r++)for(let c=0;c<3;c++){g.beginPath();g.arc(-28+c*28,-62+r*26,4.5,0,7);g.fill()}}
+  else if(skin===3){g.strokeStyle='rgba(120,255,240,.95)';g.lineWidth=3.5;g.shadowColor='#5ff5e0';g.shadowBlur=14;bodyPath(g);g.stroke();g.shadowBlur=0;g.fillStyle='rgba(120,255,240,.14)';bodyPath(g);g.fill()}
+  else if(skin===4){g.fillStyle='rgba(255,205,40,.30)';bodyPath(g);g.fill();g.fillStyle='rgba(255,246,180,.85)';const sx=-14+((now*30)%80);g.beginPath();g.moveTo(sx,-64);g.lineTo(sx+4,-56);g.lineTo(sx-4,-56);g.closePath();g.fill()}
+  else if(skin===5){const hue=(now*60+((g.canvas.__hueOfs||0)))%360;g.fillStyle=`hsla(${hue},90%,55%,.4)`;bodyPath(g);g.fill();g.strokeStyle=`hsla(${(hue+60)%360},90%,65%,.9)`;g.lineWidth=3;bodyPath(g);g.stroke()}
+  else if(skin===6){g.fillStyle='rgba(20,8,36,.45)';bodyPath(g);g.fill();g.strokeStyle='rgba(170,90,255,.8)';g.lineWidth=2.5;g.shadowColor='#a95cff';g.shadowBlur=10;bodyPath(g);g.stroke();g.shadowBlur=0}
+  g.restore()}
 function drawBean(g,x,y,col,face,dir,phase,o={}){
   const s=o.scale||1,dk=shade(col,.72);g.save();g.translate(x,y);g.scale(s*face,s);
   if(o.alpha!=null)g.globalAlpha=o.alpha;
@@ -611,6 +667,7 @@ function drawBean(g,x,y,col,face,dir,phase,o={}){
   g.fillStyle=col;bodyPath(g);g.fill();g.stroke();
   if(o.ghost){g.fillStyle='rgba(255,255,255,.1)';bodyPath(g);g.fill()}
   else{g.save();bodyPath(g);g.clip();g.fillStyle=dk;g.globalAlpha*=.55;g.beginPath();g.ellipse(6,-6,30,14,0,0,7);g.fill();g.restore()}
+  if(o.skin)drawSkin(g,o.skin,dir);
   if(o.hat)drawHat(g,o.hat,dir);
   if(dir!=='up'){ // visor
     const vx=dir==='down'?0:9;g.save();g.translate(vx,-50);if(dir==='side')g.rotate(-.12);
@@ -676,7 +733,7 @@ function render(t){
   // entities
   const list=G.ents.filter(e=>!(e.ghost&&!pl.alive&&e!==pl));list.sort((a,b)=>a.y-b.y);
   for(const e of list){if(e.inVent)continue;const ph=e.moving?e.phase:-1;const bob=e.ghost?Math.sin(t*3+e.id)*5:0;
-    drawBean(cx,e.x,e.y+bob,e.col,e.face,e.dir,ph,{ghost:e.ghost,alpha:e.ghost?.6:1,scale:e.scale||1,hat:e.hat});
+    drawBean(cx,e.x,e.y+bob,e.col,e.face,e.dir,ph,{ghost:e.ghost,alpha:e.ghost?.6:1,scale:e.scale||1,hat:e.hat,skin:e.skin||0});
     if(e.pet&&!e.ghost&&!e.inVent)drawPet(cx,e.x-e.face*46,e.y+10,e.pet,t+e.petPh,e.face);
     if(e!==pl){let nc='#fff';if(pl.isImp&&e.isImp)nc='#ff3b3b';if(e.ghost)nc='rgba(255,255,255,.7)';drawName(cx,e.x,e.y-86+(e.scale||1)*-6+bob,e.name,nc)}}
   // player kill range ring
@@ -699,7 +756,7 @@ const playerName=()=>($('#in-name').value.trim()||'Player').slice(0,10);
 let playerColor=0;
 const alive=e=>e.alive, isCrew=e=>!e.isImp;
 
-function makeEnt(name,ci,isBot,isImp){return{id:nextId++,name,col:COLORS[ci][1],ci,isBot,isImp,alive:true,ghost:false,x:0,y:0,face:1,dir:'down',phase:0,moving:false,speed:rnd(235,260),hat:0,pet:0,petPh:rnd(7),persona:pick(PERSONA_NAMES),tasks:[],taskStages:[],killCd:25,inVent:false,ventIdx:-1,ventT:0,witness:null,reportT:0,scanT:0,stepT:0,lastRoom:'',with:{},voted:false,emergency:true,bot:{state:'idle',t:rnd(.5,2),path:null,pi:0,kind:null,stage:null,fix:null,think:rnd(30,60),look:0,stuckT:0,sx:0,sy:0,aggr:Math.random()}}}
+function makeEnt(name,ci,isBot,isImp){return{id:nextId++,name,col:COLORS[ci][1],ci,isBot,isImp,alive:true,ghost:false,x:0,y:0,face:1,dir:'down',phase:0,moving:false,speed:rnd(235,260),hat:0,pet:0,petPh:rnd(7),persona:pick(PERSONA_NAMES),skin:0,tasks:[],taskStages:[],killCd:25,inVent:false,ventIdx:-1,ventT:0,witness:null,reportT:0,scanT:0,stepT:0,lastRoom:'',with:{},voted:false,emergency:true,bot:{state:'idle',t:rnd(.5,2),path:null,pi:0,kind:null,stage:null,fix:null,think:rnd(30,60),look:0,stuckT:0,sx:0,sy:0,aggr:Math.random()}}}
 function assignTasks(e,fake){e.fake=!!fake;const pool=shuffle(TASKS.slice()).slice(0,Math.round(SET.taskCount));for(const t of pool){const st=t.stages.map((s,i)=>({task:t,room:s[0],x:s[1],y:s[2],game:s[3],label:s[4]||`${t.name} (${ROOM[s[0]].name})`,extra:s[5],done:false,si:i}));e.tasks.push({def:t,stages:st});e.taskStages.push(...st)}if(!fake)G.total+=e.taskStages.length}
 function startGame(){
   const S=G.settings,n=S.crew;G.ents=[];G.bodies=[];G.total=0;G.done=0;G.time=0;G.sab={lights:0,reactor:0,o2:0,comms:0};G.sabFix={};G.fixers=[];G.sabCd=25;G.doorCd=0;closedRoom=null;doorTimer=0;G.emUsed=false;G.spectIdx=-1;STATS.kills=0;G.meeting=null;parts.length=0;
@@ -709,8 +766,8 @@ function startGame(){
   for(let i=0;i<n-1;i++){let ci,gd=0;do{ci=Math.random()*COLORS.length|0}while(used.has(ci)&&++gd<COLORS.length);used.add(ci);G.ents.push(makeEnt(i<names.length?names[i]:'Crew'+(i+1),ci,true,false))}
   const bots=shuffle(G.ents.filter(e=>e.isBot));for(let i=0;i<imps-(playerImp?1:0);i++)bots[i].isImp=true;
   for(const e of G.ents)if(!e.isImp)assignTasks(e);else assignTasks(e,true);
-  for(const e of G.ents){if(e.isBot){e.hat=Math.random()<.55?1+Math.random()*(HATS.length-1)|0:0;e.pet=Math.random()<.3?1+Math.random()*(PETS.length-1)|0:0;if(e.isImp)e.killCd=SET.killCd}}
-  p.hat=COS.hat;p.pet=COS.pet;p.speed=SET.speed*1.06;p.killCd=SET.killCd;STATS.games++;saveStats();
+  for(const e of G.ents){if(e.isBot){e.hat=Math.random()<.55?1+Math.random()*(HATS.length-1)|0:0;e.pet=Math.random()<.3?1+Math.random()*(PETS.length-1)|0:0;e.skin=Math.random()<.4?1+Math.random()*(SKINS.length-1)|0:0;if(e.isImp)e.killCd=SET.killCd}}
+  p.hat=COS.hat;p.pet=COS.pet;p.skin=COS.ownS.includes(COS.skin)?COS.skin:0;p.speed=SET.speed*1.06;p.killCd=SET.killCd;STATS.games++;saveStats();
   G.ents.forEach((e,i)=>{const a=i/G.ents.length*Math.PI*2-Math.PI/2;e.x=(BUTTON.x+Math.cos(a)*3.1)*TILE;e.y=(BUTTON.y+Math.sin(a)*2.4)*TILE;e.face=Math.cos(a)>=0?1:-1;e.dir='side'});
   cam.x=p.x;cam.y=p.y;G.o2code=String(Math.random()*9000+1000|0);
   showReveal();
@@ -761,7 +818,7 @@ function doReport(){if(G.reportTarget&&G.state==='play'){if(typeof MP!=="undefin
 function doKill(){const v=G.killTarget,p=G.player;if(!v||G.state!=='play'||p.killCd>0)return;if(typeof MP!=="undefined"&&MP.on&&MP.guest){MP.send({t:'kill',id:v.id});return}killEntity(p,v)}
 function doVent(){const p=G.player;if(!p.isImp||!p.alive||G.state!=='play'||!SET.vents)return;if(p.inVent){p.inVent=false;p.ventIdx=-1;Snd.vent();return}if(G.ventTarget>=0){p.inVent=true;p.ventIdx=G.ventTarget;Snd.vent();emitWitness('vent',p,p.x,p.y,null)}}
 function ventMove(d){const p=G.player,net=VENTS[p.ventIdx][2],list=VENTS.map((v,i)=>i).filter(i=>VENTS[i][2]===net);const idx=list.indexOf(p.ventIdx),n=list[(idx+d+list.length)%list.length];p.ventIdx=n;const v=VENTS[n];p.x=v[0]*TILE;p.y=v[1]*TILE;Snd.vent();emitWitness('vent',p,p.x,p.y,null)}
-function killEntity(killer,victim){if(victim===killer)return;victim.alive=false;victim.ghost=true;killer.killCd=SET.killCd;if(killer===G.player&&!killer.isBot){STATS.kills++;STATS.bestKills=Math.max(STATS.bestKills,STATS.kills);saveStats()}G.bodies.push({x:victim.x,y:victim.y,col:victim.col,name:victim.name,id:victim.id});burst(victim.x,victim.y-20,'#8b1111',14);G.shake=.35;
+function killEntity(killer,victim){if(victim===killer)return;if(killer===G.player&&killer.isImp)addCoins(15);victim.alive=false;victim.ghost=true;killer.killCd=SET.killCd;if(killer===G.player&&!killer.isBot){STATS.kills++;STATS.bestKills=Math.max(STATS.bestKills,STATS.kills);saveStats()}G.bodies.push({x:victim.x,y:victim.y,col:victim.col,name:victim.name,id:victim.id});burst(victim.x,victim.y-20,'#8b1111',14);G.shake=.35;
   const p=G.player,see=dist(p.x,p.y,victim.x,victim.y)<500&&los(p.x,p.y,victim.x,victim.y);if(see)Snd.kill();if(victim===p){toast('You were killed. Finish your tasks as a ghost.');UI.actions()}
   emitWitness('kill',killer,victim.x,victim.y,victim)}
 function emitWitness(type,imp,x,y,victim){for(const e of G.ents){if(e.isImp||!e.alive)continue;if(dist(e.x,e.y,x,y)>5.6*TILE||!los(e.x,e.y,x,y))continue;e.witness={type,imp:imp.id,impName:imp.name,victim:victim?victim.name:null,room:roomNameAt(x,y),t:G.time};if(e.isBot&&type==='kill')e.reportT=Math.min(e.reportT||.7,.7)}
@@ -782,7 +839,7 @@ function chooseGoal(e){const b=e.bot;
   if(e.witness&&e.witness.type==='vent'&&e.emergency){e.emergency=false;if(goToo(e,BUTTON.x-1.2,BUTTON.y-2.6,'button'))return}
   if(!e.isImp&&e.alive){const open=e.taskStages.filter(s=>!s.done);if(open.length){const s=pick(open);if(goToo(e,s.x,s.y,'task',{stage:s}))return}}
   const room=pick(ROOMS);if(!goToo(e,room.x+.8+Math.random()*(room.w-1.6),room.y+.8+Math.random()*(room.h-1.6),'wander')){b.state='idle';b.t=.5}}
-function completeStage(e,s){s.done=true;s.task.done++;if(e.fake){if(e===G.player){Snd.task();toast('Fake task completed');UI.taskList()}return true}G.done++;UI.taskBar();if(e===G.player){STATS.tasksDone++;saveStats()}if(e===G.player){Snd.task();toast('Task complete');UI.taskList();UI.taskBar();burst(s.x*TILE,s.y*TILE-30,'#7dff7d',10,90)}if(checkWin())return true;return false}
+function completeStage(e,s){s.done=true;s.task.done++;if(e===G.player&&!e.fake)addCoins(5);if(e.fake){if(e===G.player){Snd.task();toast('Fake task completed');UI.taskList()}return true}G.done++;UI.taskBar();if(e===G.player){STATS.tasksDone++;saveStats()}if(e===G.player){Snd.task();toast('Task complete');UI.taskList();UI.taskBar();burst(s.x*TILE,s.y*TILE-30,'#7dff7d',10,90)}if(checkWin())return true;return false}
 function fixSlot(e){if(e===G.player){STATS.sabsFixed++;saveStats()}const f=e.bot.fix;if(G.sab[f.k]&&!G.sabFix[f.k][f.i]){G.sabFix[f.k][f.i]=true;if(G.sabFix[f.k].every(Boolean)){G.sab[f.k]=0;toast(`${{lights:'Lights',reactor:'Reactor',o2:'O2',comms:'Comms'}[f.k]} sabotage fixed`);UI.sabBanner()}if(e===G.player){Snd.task();UI.actions()}}}
 function nearestBody(e){let best=null,bd=5.6*TILE;for(const b of G.bodies){const d=dist(e.x,e.y,b.x,b.y);if(d<bd&&los(e.x,e.y,b.x,b.y)){bd=d;best=b}}return best}
 function updateBot(e,dt){const b=e.bot;e.moving=false;e.killCd=Math.max(0,e.killCd-dt);
@@ -853,7 +910,7 @@ function afterEject(){UI.hideEject();if(!checkWin()){G.state='play';UI.taskList(
 
 /* ---------------- win ---------------- */
 function checkWin(){const imps=G.ents.filter(e=>e.alive&&e.isImp).length,crew=G.ents.filter(e=>e.alive&&!e.isImp).length;if(imps===0)return endGame('crew','All impostors were ejected');if(imps>=crew)return endGame('imp','The impostors outnumber the crew');if(G.done>=G.total)return endGame('crew','All tasks completed');return false}
-function endGame(winner,reason){G.state='end';if(!G.player.isBot){const win=(winner==='imp')===G.player.isImp;STATS[win?'wins':'losses']++;saveStats()}UI.showEnd(winner,reason);((winner==='imp')===G.player.isImp)?Snd.win():Snd.lose();return true}
+function endGame(winner,reason){G.state='end';if(!G.player.isBot){const win=(winner==='imp')===G.player.isImp;STATS[win?'wins':'losses']++;saveStats();if(!MP.guest)addCoins(win?40:10)}UI.showEnd(winner,reason);((winner==='imp')===G.player.isImp)?Snd.win():Snd.lose();return true}
 
 /* ---------------- main loop ---------------- */
 let lastT=0;
@@ -1087,6 +1144,7 @@ function drawMiniHat(g,hat){drawBean(g,g.canvas.width/2,g.canvas.height-6,COS_pr
 const COS_previewCol='#c0392b';
 function partyConfetti(){for(let i=0;i<40;i++)parts.push({x:G.player.x,y:G.player.y,vx:rnd(-260,260),vy:rnd(-360,-60),life:rnd(.8,1.6),t:0,col:pick(COLORS)[1],sz:rnd(4,9)})}
 function setHat(i){COS.hat=i;saveCos();if(G.state==='lobby')lobbySetup();toast(HATS[i]==='None'?'Hat removed':'Hat: '+HATS[i],1)}
+function setSkin(i){COS.skin=i;saveCos();if(G.state==='lobby')lobbySetup();toast('Skin: '+SKINS[i],1)}
 function setPet(i){COS.pet=i;saveCos();if(G.state==='lobby')lobbySetup();toast(PETS[i]==='None'?'Pet removed':'Pet: '+PETS[i],1)}
 
 /* ================= FEATURES: stacked toasts ================= */
@@ -1131,12 +1189,31 @@ UI.buildSettings=function(){const box=$('#settings-rows');box.innerHTML='';SET_D
   if(kind==='range'){row.innerHTML=`<b>${name}</b><span style="display:flex;align-items:center;gap:8px"><input type="range" min="${def[0]}" max="${def[1]}" step="${def[0]>=1?1:.25}" value="${SET[id]}" style="width:110px"><span class="val">${SET[id]}${unit||''}</span></span>`;const inp=row.querySelector('input');inp.oninput=()=>{SET[id]=+inp.value;row.querySelector('.val').textContent=inp.value+(unit||'');saveSet();if(id==='volume'){Snd.init();if(Snd.g)Snd.g.gain.value=SET.volume/100}}}
   else{row.innerHTML=`<b>${name}</b><span class="tgl${SET[id]?' on':''}"><i></i></span>`;const t=row.querySelector('.tgl');t.onclick=()=>{SET[id]=SET[id]?0:1;t.classList.toggle('on',!!SET[id]);saveSet();if(id==='fpsShow')$('#fps').style.display=SET.fpsShow?'block':'none';if(id==='joystickAlways')document.body.classList.toggle('touch',!!SET.joystickAlways);if(id==='volume'&&Snd.g)Snd.g.gain.value=SET.volume/100}}
   box.appendChild(row)})};
-UI.buildCosmetics=function(){const mk=(host,items,cur,fn,pet)=>{host.innerHTML='';items.forEach((nm,i)=>{const c=document.createElement('div');c.className='cos'+(i===cur?' sel':'');c.title=nm;c.innerHTML=`<canvas width="72" height="86"></canvas><span class="nm">${nm}</span>`;const g=c.querySelector('canvas').getContext('2d');if(pet)drawPet(g,36,52,i,1.5,1);else drawBean(g,36,80,COS_previewCol,1,'side',-1,{scale:.92,hat:i});c.onclick=()=>{fn(i);host.querySelectorAll('.cos').forEach((x,k)=>x.classList.toggle('sel',k===i))};host.appendChild(c)})};
-  mk($('#hatgrid'),HATS,COS.hat,setHat);mk($('#petgrid'),PETS,COS.pet,setPet)};
+UI.buildCosmetics=function(){
+  const mk=(host,items,cur,own,price,kind,fn)=>{host.innerHTML='';
+    items.forEach((nm,i)=>{const have=own.includes(i);const c=document.createElement('div');
+      c.className='cos'+(i===cur?' sel':'')+(have?'':' locked');c.title=nm;
+      c.innerHTML=`<canvas width="72" height="86"></canvas><span class="nm">${nm}</span><span class="pr">${have?(i===cur?'✔ ON':'owned'):price[i]+' coins'}</span>`;
+      const g=c.querySelector('canvas').getContext('2d');
+      if(kind==='pet')drawPet(g,36,52,i,1.5,1);else drawBean(g,36,80,COS_previewCol,1,'side',-1,{scale:.92,hat:kind==='hat'?i:0,skin:kind==='skin'?i:0});
+      c.onclick=()=>{Snd.init();Snd.click();
+        if(have){fn(i);saveCos();UI.buildCosmetics();if(G.state==='lobby')lobbySetup();return}
+        if(c.dataset.arm){delete c.dataset.arm;
+          if(COS.coins<price[i]){toast('Not enough coins — finish tasks to earn more');UI.buildCosmetics();return}
+          addCoins(-price[i]);own.push(i);fn(i);saveCos();UI.buildCosmetics();if(G.state==='lobby')lobbySetup();
+          toast('Bought '+nm+'!',1);Snd.win();return}
+        host.querySelectorAll('.cos').forEach(x=>{delete x.dataset.arm;x.classList.remove('armed')});
+        c.dataset.arm='1';c.classList.add('armed');c.querySelector('.pr').textContent='Buy for '+price[i]+'?';
+        setTimeout(()=>{if(c.dataset.arm){UI.buildCosmetics()}},2600)};
+      host.appendChild(c)})};
+  mk($('#skingrid'),SKINS,COS.ownS.includes(COS.skin)?COS.skin:0,COS.ownS,SKIN_PRICE,'skin',setSkin);
+  mk($('#hatgrid'),HATS,COS.hat,COS.ownH,HAT_PRICE,'hat',setHat);
+  mk($('#petgrid'),PETS,COS.pet,COS.ownP,PET_PRICE,'pet',setPet);
+  renderCoins()};
 UI.buildStats=function(){const box=$('#stats-box');if(!box)return;box.innerHTML=['games','wins','losses','kills','tasksDone','meetings'].map(k=>`<span class="st">${k==='tasksDone'?'tasks':k==='losses'?'losses':k}: <b>${STATS[k]||0}</b></span>`).join('')};
 
 /* ================= FEATURES: patch notes ================= */
-const FEATURES=['Fixed the crash when crew size is 14-16 (ran out of player colors)','Fixed the victory/defeat lineup going off-screen with big crews','Play together, rebuilt: on one computer the game now links two windows by itself — zero codes','Play together over Wi-Fi: codes are auto-copied and the game auto-connects when you paste','Disconnect button for online play','Online status shows who is connected','Kill button fixed: the cooldown now counts down and works','Fixed the frozen screen after meetings (ejection now shows properly)','Fixed "How to play" opening behind the lobby','Fixed movement keys for non-QWERTY keyboard layouts','Emergency meeting button now works for impostors too','Online multiplayer with no servers (WebRTC invite codes, works on school Wi-Fi)','Host up to 3 friends + bots fill the rest','Guest actions: move, tasks, kills, vent, report, vote, chat, sabotage','Full lobby sync: names, colors, roles, tasks, progress','12 hats: party hat, top hat, crown, chef, flower, beanie, halo, horns, cap, viking, wizard, cherry','Hats show on you, bots, avatars, the ejection scene and the victory lineup','6 pets that follow you: mini crewmate, UFO, doggy, robot, blob, cat','Bots wear random hats and pets too','Admin table: live map of how many players are in each room','Vitals screen at the Admin table: see who is alive at a glance','Security cameras: watch Cafeteria, Weapons, Navigation and Shields live','4 camera feeds with REC blinking indicator','Players list overlay (Tab or the button): everyone, dead or alive','Spectator mode when you are dead: N/B to jump between living players','Ghost camera follows whoever you spectate','Free chat in meetings (type anything)','Quick-chat still there for one-tap lines','Meeting chat shows your own name in gold','6 new task minigames: Water Plants, Replace Water Jug, Sort Records, Regulate Temperature, Clean Vent, Assemble Artifact','6 new task locations across the ship','24 game settings (kill cooldown, speed, vision, meeting times, bot IQ, and more)','Settings, hats, pets, name and color are saved between sessions','Persistent player record: games, wins, losses, kills, tasks, meetings','Kill streak tracking with your best spree on the end screen','End-of-game stats line under Victory/Defeat','Anonymous votes setting','Confirm-ejects setting (off = you learn nothing)','Toggle: task progress bar, task arrows, name tags, emergency button, sabotage, doors, vents, ghost tasks, bot chat, free chat, FPS, joystick-on-desktop','Bot personalities: aggressive, sneaky, chatty, quiet, detective, panicky — they change how bots kill, chat and vote','Bot IQ setting changes witness memory: dumb bots forget, smart bots never do','Ghost bots keep doing their tasks (setting)','Impostors get fake task lists and can "complete" tasks as cover','Dead players see a hint about spectate controls','Volume slider in the pause menu','Zoom in / out with the pause menu (saved)','Fullscreen button','FPS counter (setting)','Stacked toasts instead of one line','Sabotage cooldown shown on the button and a banner reminder','Door sabotage cooldown indicator','Vents glow red on your minimap while you are inside one','Voting UI shows who voted for whom after a meeting','Skip-vote counts shown','Tie and skipped ejection messages','Auto-continue after long ejections (no more stuck screens if the host idles)','"Play again" keeps your lobby and settings','Crew size up to 16 with up to 3 impostors','Joystick appears automatically on touch screens','On-screen action buttons (USE, REPORT, KILL, SABOTAGE, VENT) replace every hotkey on phones','Copy buttons for invite codes','Optional STUN server field for cross-network play','Emergency meeting button reveals no role info to guests','Map overlay shows task pins for crew','Map overlay shows sabotage fix pins for everyone','Impostor map click closes any room doors','Wiring task: drag wires left to right','Card swipe checks speed: too fast or too slow is rejected','Asteroids: shoot 10 rocks with crosshair','Reactor Simon-says sequence grows each round','Manifolds: press 1-10 in order','Download/upload data with fake progress bar','MedBay scan shows your own character','Engine align, divert power, O2 filter, steering, distributor, chart course minigames','Swipe-card, download and wiring tasks have multiple locations','Lights sabotage dims crew vision to a small circle','Reactor meltdown 45s countdown with alarm','O2 depletion 45s countdown with alarm','Comms sabotage hides your task list behind static','Bots run to fix sabotages (nearest assigned)','Bot impostors kill only when nobody is watching','Bot impostors escape through vents after kills','Bot impostors sabotage on their own timers','Witness bots report bodies fast; others may never notice','Bots defend themselves when accused in chat','Bots accuse each other, sometimes wrongly','Lying impostor bots counter-accuse','Meeting bot chat uses room names and alibis','Follow-the-vote: bots believe your accusations about half the time','Emergency meeting teleports everyone to the table','Bodies vanish when meetings start (as in the real game)','Kill screen shake and particles','Ejection cutscene: spinning bean + typed verdict','Star parallax on every screen','Limited vision that walls block, like the real game','Impostors see farther in the dark','Ghost mode: walk through walls, keep doing tasks','Emergency meeting cooldown-free but one per player','Confetti party mode (try the Konami code...)','Auto-hide task list while a minigame is open','Minimap remembers your last open overlay tab'];
+const FEATURES=['Online anywhere: 5-digit room codes through Firebase — play with friends on any network','Email accounts: sign up / sign in, coins, items and stats saved to the cloud','Cloud profiles sync your coins, owned items and record across devices','Shop: buy 7 skins, premium hats and pets with coins earned in game','Skins: Classic, Stripes, Dots, Neon, Golden, Rainbow, Shadow — worn by you, bots and remote players','Coins: tasks +5, wins +40, finishing +10, impostor kills +15 (visible in the Locker)','Firestore transport reuses the tested game-sync protocol: positions, kills, tasks, votes and chat all flow through rooms','In-game one-time setup help: if the Firestore rules are locked, the game shows exactly what to paste','Smart room cleanup: stale rooms (2h+) are removed automatically','Host sees when an online guest leaves; guests see when the host is gone','Fixed the crash when crew size is 14-16 (ran out of player colors)','Fixed the victory/defeat lineup going off-screen with big crews','Play together, rebuilt: on one computer the game now links two windows by itself — zero codes','Play together over Wi-Fi: codes are auto-copied and the game auto-connects when you paste','Disconnect button for online play','Online status shows who is connected','Kill button fixed: the cooldown now counts down and works','Fixed the frozen screen after meetings (ejection now shows properly)','Fixed "How to play" opening behind the lobby','Fixed movement keys for non-QWERTY keyboard layouts','Emergency meeting button now works for impostors too','Online multiplayer with no servers (WebRTC invite codes, works on school Wi-Fi)','Host up to 3 friends + bots fill the rest','Guest actions: move, tasks, kills, vent, report, vote, chat, sabotage','Full lobby sync: names, colors, roles, tasks, progress','12 hats: party hat, top hat, crown, chef, flower, beanie, halo, horns, cap, viking, wizard, cherry','Hats show on you, bots, avatars, the ejection scene and the victory lineup','6 pets that follow you: mini crewmate, UFO, doggy, robot, blob, cat','Bots wear random hats and pets too','Admin table: live map of how many players are in each room','Vitals screen at the Admin table: see who is alive at a glance','Security cameras: watch Cafeteria, Weapons, Navigation and Shields live','4 camera feeds with REC blinking indicator','Players list overlay (Tab or the button): everyone, dead or alive','Spectator mode when you are dead: N/B to jump between living players','Ghost camera follows whoever you spectate','Free chat in meetings (type anything)','Quick-chat still there for one-tap lines','Meeting chat shows your own name in gold','6 new task minigames: Water Plants, Replace Water Jug, Sort Records, Regulate Temperature, Clean Vent, Assemble Artifact','6 new task locations across the ship','24 game settings (kill cooldown, speed, vision, meeting times, bot IQ, and more)','Settings, hats, pets, name and color are saved between sessions','Persistent player record: games, wins, losses, kills, tasks, meetings','Kill streak tracking with your best spree on the end screen','End-of-game stats line under Victory/Defeat','Anonymous votes setting','Confirm-ejects setting (off = you learn nothing)','Toggle: task progress bar, task arrows, name tags, emergency button, sabotage, doors, vents, ghost tasks, bot chat, free chat, FPS, joystick-on-desktop','Bot personalities: aggressive, sneaky, chatty, quiet, detective, panicky — they change how bots kill, chat and vote','Bot IQ setting changes witness memory: dumb bots forget, smart bots never do','Ghost bots keep doing their tasks (setting)','Impostors get fake task lists and can "complete" tasks as cover','Dead players see a hint about spectate controls','Volume slider in the pause menu','Zoom in / out with the pause menu (saved)','Fullscreen button','FPS counter (setting)','Stacked toasts instead of one line','Sabotage cooldown shown on the button and a banner reminder','Door sabotage cooldown indicator','Vents glow red on your minimap while you are inside one','Voting UI shows who voted for whom after a meeting','Skip-vote counts shown','Tie and skipped ejection messages','Auto-continue after long ejections (no more stuck screens if the host idles)','"Play again" keeps your lobby and settings','Crew size up to 16 with up to 3 impostors','Joystick appears automatically on touch screens','On-screen action buttons (USE, REPORT, KILL, SABOTAGE, VENT) replace every hotkey on phones','Copy buttons for invite codes','Optional STUN server field for cross-network play','Emergency meeting button reveals no role info to guests','Map overlay shows task pins for crew','Map overlay shows sabotage fix pins for everyone','Impostor map click closes any room doors','Wiring task: drag wires left to right','Card swipe checks speed: too fast or too slow is rejected','Asteroids: shoot 10 rocks with crosshair','Reactor Simon-says sequence grows each round','Manifolds: press 1-10 in order','Download/upload data with fake progress bar','MedBay scan shows your own character','Engine align, divert power, O2 filter, steering, distributor, chart course minigames','Swipe-card, download and wiring tasks have multiple locations','Lights sabotage dims crew vision to a small circle','Reactor meltdown 45s countdown with alarm','O2 depletion 45s countdown with alarm','Comms sabotage hides your task list behind static','Bots run to fix sabotages (nearest assigned)','Bot impostors kill only when nobody is watching','Bot impostors escape through vents after kills','Bot impostors sabotage on their own timers','Witness bots report bodies fast; others may never notice','Bots defend themselves when accused in chat','Bots accuse each other, sometimes wrongly','Lying impostor bots counter-accuse','Meeting bot chat uses room names and alibis','Follow-the-vote: bots believe your accusations about half the time','Emergency meeting teleports everyone to the table','Bodies vanish when meetings start (as in the real game)','Kill screen shake and particles','Ejection cutscene: spinning bean + typed verdict','Star parallax on every screen','Limited vision that walls block, like the real game','Impostors see farther in the dark','Ghost mode: walk through walls, keep doing tasks','Emergency meeting cooldown-free but one per player','Confetti party mode (try the Konami code...)','Auto-hide task list while a minigame is open','Minimap remembers your last open overlay tab'];
 UI.buildNotes=function(){const box=$('#notes-box');if(!box)return;box.innerHTML=`<b style="color:#ffe66d">${FEATURES.length} changes in this update</b><ol style="margin:8px 0 0;padding-left:20px">${FEATURES.map(f=>`<li style="margin:3px 0">${f}</li>`).join('')}</ol>`};
 
 /* ================= FEATURES: misc wiring ================= */
@@ -1189,7 +1266,7 @@ function sdpCode(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj
 function codeSdp(str){try{return JSON.parse(decodeURIComponent(escape(atob(str.trim()))))}catch(e){return null}}
 function gatherDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();let done=false;const fin=()=>{if(!done){done=true;pc.onicegatheringstatechange=null;res()}};pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')fin()};setTimeout(fin,3500)})}
 MP.broadcast=function(msg){for(const ch of MP.chans)if(ch.readyState==='open')try{ch.send(JSON.stringify(msg))}catch(e){}};
-MP.send=function(msg){if(MP.lan){if(MP.pmOnly&&window.opener){MP.pmSend(msg);return}MP.bcPost('host',msg);return}if(MP.dc&&MP.dc.readyState==='open')try{MP.dc.send(JSON.stringify(msg))}catch(e){}};
+MP.send=function(msg){if(MP.fb){FB.toHost(msg);return}if(MP.lan){if(MP.pmOnly&&window.opener){MP.pmSend(msg);return}MP.bcPost('host',msg);return}if(MP.dc&&MP.dc.readyState==='open')try{MP.dc.send(JSON.stringify(msg))}catch(e){}};
 MP.closeAll=function(){for(const ch of MP.chans)try{if(ch.close)ch.close()}catch(e){}if(MP.dc)try{MP.dc.close()}catch(e){}if(MP.pc)try{MP.pc.close()}catch(e){}if(MP._lanTry)clearInterval(MP._lanTry);if(MP.bc)try{MP.bc.close()}catch(e){}
   MP.chans=[];MP.dc=null;MP.pc=null;MP.bc=null;MP.lan=false;MP.pmOnly=false;MP.pmSend=null;MP.bcChans={};MP.on=false;MP.host=false;MP.guest=false;MP.peers=[];MP.intents={};MP.connected=false;
   const off=$('#btn-mp-off');if(off)off.classList.add('hidden');$('#btn-play').disabled=false;$('#btn-play').textContent='Play';mpStatus()};
@@ -1198,17 +1275,18 @@ function mpChat(msg){const who=msg.id!=null?G.ents.find(e=>e.id===msg.id)||{name
 
 /* ---------- message handling: guest side ---------- */
 MP.apply=function(msg){switch(msg.t){
-  case 'welcome':{MP.myId=msg.id;MP.send({t:'hi',id:MP.myId,name:playerName(),col:playerColor,hat:COS.hat,pet:COS.pet});$('#btn-play').textContent='Waiting for host...';$('#btn-play').disabled=true;const _o=$('#btn-mp-off');if(_o)_o.classList.remove('hidden');mpStatus();break}
+  case 'welcome':{MP.myId=msg.id;MP.send({t:'hi',id:MP.myId,name:playerName(),col:playerColor,hat:COS.hat,pet:COS.pet,skin:COS.ownS.includes(COS.skin)?COS.skin:0});$('#btn-play').textContent='Waiting for host...';$('#btn-play').disabled=true;const _o=$('#btn-mp-off');if(_o)_o.classList.remove('hidden');mpStatus();break}
   case 'lobby':{MP.peers=msg.players;markTaken();mpStatus();break}
   case 'start':{MP.applyStart(msg);break}
   case 's':{MP.applySnap(msg);break}
   case 'chat':{mpChat(msg);break}
   case 'vote':{const m=G.meeting;if(m){m.votes[msg.id]=msg.target;const e=G.ents.find(e=>e.id===msg.id);if(e)e.voted=true;UI.meetingPhase()}break}
-  case 'end':{if(!MP.guest)break;G.state='end';UI.showEnd(msg.winner,msg.reason);break}
+  case 'end':{if(!MP.guest)break;G.state='end';if(msg.winner==='imp'===!!G.player.isImp)addCoins(40);else addCoins(10);UI.showEnd(msg.winner,msg.reason);break}
+  case 'coin':{addCoins(msg.n);break}
   case 'bye':{if(MP.guest){toast('The host left the game');MP.closeAll()}break}
 }};
 MP.applyStart=function(msg){if(!MP.guest)return;
-  const guestEnts=msg.ents.map(d=>{const e=makeEnt(d.name,d.ci,d.isBot,d.isImp);e.id=d.id;e.hat=d.hat;e.pet=d.pet;e.x=d.x;e.y=d.y;e.face=1;
+  const guestEnts=msg.ents.map(d=>{const e=makeEnt(d.name,d.ci,d.isBot,d.isImp);e.id=d.id;e.hat=d.hat;e.pet=d.pet;e.skin=d.sk||0;e.x=d.x;e.y=d.y;e.face=1;
     e.taskStages=(d.stages||[]).map(s=>{const t={done:0};return{x:s[0],y:s[1],room:s[2],game:s[3],label:s[4],done:false,si:s[5],task:t}});
     e.tasks=e.taskStages.map(st=>({done:0,stages:[st]}));
     return e});
@@ -1229,7 +1307,7 @@ MP.applySnap=function(m){if(!MP.guest||!G.player||!G.ents.length)return;const pr
   G.time=m.tm;
   for(const d of m.ents){let e=G.ents.find(x=>x.id===d.id);if(!e)continue;
     if(e===G.player){const dx=Math.abs(d.x-e.x),dy=Math.abs(d.y-e.y);if(dx>110||dy>110){e.x=d.x;e.y=d.y}else if(dx>4||dy>4){e.x=lerp(e.x,d.x,.25);e.y=lerp(e.y,d.y,.25)}e.alive=d.al===1;e.ghost=d.gh===1;if(!e.alive&&!e.ghost){e.ghost=true}e.killCd=d.kc}
-    else{e.x=d.x;e.y=d.y;e.face=d.f===1?1:d.f===0?1:-1;e.dir=d.d===0?'side':d.d===1?'up':'down';e.phase=d.ph;e.moving=!!d.mv;e.inVent=!!d.iv;e.ventIdx=d.vr;e.alive=!!d.al;e.ghost=!!d.gh;e.voted=!!d.vd;e.hat=d.ht;e.pet=d.pt;
+    else{const iv=FB.snapIv>0?FB.snapIv:.45;e._vx=(d.x-e.x)/iv;e._vy=(d.y-e.y)/iv;e.x=d.x;e.y=d.y;e.face=d.f===1?1:d.f===0?1:-1;e.dir=d.d===0?'side':d.d===1?'up':'down';e.phase=d.ph;e.moving=!!d.mv;e.inVent=!!d.iv;e.ventIdx=d.vr;e.alive=!!d.al;e.ghost=!!d.gh;e.voted=!!d.vd;e.hat=d.ht;e.pet=d.pt;
     if(d.ts&&e===G.player&&d.ts.some((x,i)=>!!x!==!!e.taskStages[i].done)){d.ts.forEach((x,i)=>{if(e.taskStages[i])e.taskStages[i].done=!!x});UI.taskList();UI.taskBar()}}}
   const known=new Set(m.ents.map(d=>d.id));G.bodies=m.bodies.map(b=>({...b})).filter(b=>known.has(b.id));
   G.sab.lights=m.sab.l?1:0;G.sab.reactor=m.sab.rt>0?m.sab.rt:0;G.sab.o2=m.sab.ot>0?m.sab.ot:0;G.sab.comms=m.sab.c?1:0;
@@ -1250,12 +1328,12 @@ MP.applySnap=function(m){if(!MP.guest||!G.player||!G.ents.length)return;const pr
 /* ---------- host: apply guest messages ---------- */
 MP.hostMsg=function(chan,msg){const ent=()=>G.ents.find(e=>e.id===chan._id);
   if(G.state!=='play'&&G.state!=='meeting'){if(msg.t==='in')return}
-  if(msg.t==='hi'){chan._info={name:(msg.name||'Guest').slice(0,10),col:msg.col||1,hat:msg.hat||0,pet:msg.pet||0};chan._id=msg.id;MP.peers=MP.chans.filter(c=>c._info).map(c=>c._info);markTaken();mpStatus();toast(chan._info.name+' is ready',1);MP.broadcast({t:'lobby',players:MP.peers});return}
+  if(msg.t==='hi'){chan._info={name:(msg.name||'Guest').slice(0,10),col:msg.col||1,hat:msg.hat||0,pet:msg.pet||0,skin:msg.skin||0};chan._id=msg.id;MP.peers=MP.chans.filter(c=>c._info).map(c=>c._info);markTaken();mpStatus();toast(chan._info.name+' is ready',1);MP.broadcast({t:'lobby',players:MP.peers});return}
   const g=ent();if(!g)return;
   switch(msg.t){
     case 'in':MP.intents[g.id]={x:msg.x,y:msg.y};break;
-    case 'task':{const st=g.taskStages[msg.i];if(st&&!st.done&&G.state==='play'){st.done=true;completeStage(g,st);MP.broadcast({t:'chat',id:null,text:g.name+' finished a task'})}break}
-    case 'kill':{const v=G.ents.find(e=>e.id===msg.id);if(v&&g.isImp&&g.alive&&G.state==='play'&&g.killCd<=0&&dist(g.x,g.y,v.x,v.y)<SET.killRange*TILE*1.4)killEntity(g,v);break}
+    case 'task':{const st=g.taskStages[msg.i];if(st&&!st.done&&G.state==='play'){st.done=true;try{chan.send(JSON.stringify({t:'coin',n:5}))}catch(e){}completeStage(g,st);MP.broadcast({t:'chat',id:null,text:g.name+' finished a task'})}break}
+    case 'kill':{const v=G.ents.find(e=>e.id===msg.id);if(v&&g.isImp&&g.alive&&G.state==='play'&&g.killCd<=0&&dist(g.x,g.y,v.x,v.y)<SET.killRange*TILE*1.4){killEntity(g,v);try{chan.send(JSON.stringify({t:'coin',n:15}))}catch(e){}}break}
     case 'vent':{if(g.isImp&&g.alive&&G.state==='play'){if(g.inVent){g.inVent=false;g.ventIdx=-1}else{let vi=-1;VENTS.forEach((vv,i)=>{if(dist(g.x,g.y,vv[0]*TILE,vv[1]*TILE)<62)vi=i});if(vi>=0){g.inVent=true;g.ventIdx=vi;emitWitness('vent',g,g.x,g.y,null)}}}break}
     case 'ventmove':{if(g.inVent){g.ventIdx=msg.i;const v=VENTS[msg.i];g.x=v[0]*TILE;g.y=v[1]*TILE;emitWitness('vent',g,g.x,g.y,null)}break}
     case 'report':{const b=G.bodies.find(b=>dist(g.x,g.y,b.x,b.y)<130);if(b&&G.state==='play')startMeeting(g,b);break}
@@ -1270,10 +1348,13 @@ MP.hostMsg=function(chan,msg){const ent=()=>G.ents.find(e=>e.id===chan._id);
 /* host frame: apply intents + broadcast snapshot at 10Hz */
 MP.frame=function(dt){if(!MP.on)return;
   if(MP.host){for(const id in MP.intents){const e=G.ents.find(x=>x.id==id);if(!e||!e.alive||e.inVent)continue;const it=MP.intents[id];const l=Math.hypot(it.x,it.y);if(l>.15){e.moving=true;e.phase=(e.phase+dt*1.7)%1;moveEntity(e,it.x/Math.max(1,l)*e.speed*dt,it.y/Math.max(1,l)*e.speed*dt)}else e.moving=false}
-    MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.1;MP.broadcast(MP.makeSnap())}}
+    MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=MP.fb?.45:.1;MP.broadcast(MP.makeSnap())}}
   else{if(G.state==='play'&&!UI.taskOpen){let dx=0,dy=0;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1;dx+=joy.x;dy+=joy.y;const l=Math.hypot(dx,dy),nx=l>.15?dx/Math.max(1,l):0,ny=l>.15?dy/Math.max(1,l):0;
-      MP._acc+=dt;if(MP._acc>=.09){MP._acc=0;MP.send({t:'in',x:nx,y:ny})}}
-    MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=2;MP.send({t:'ping'})}}};
+      MP._acc+=dt;if(MP._acc>=(MP.fb?.25:.09)){MP._acc=0;MP.send({t:'in',x:nx,y:ny})}}
+    MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=MP.fb?3:2;MP.send({t:'ping'})}
+    if(MP.fb&&FB.room)FB.guestWatch()}};
+/* dead reckoning: smooth remote ents between the slower online snapshots */
+MP.drift=function(dt){if(!MP.fb||!MP.guest)return;for(const e of G.ents){if(e===G.player||!e.alive)continue;e.x+=(e._vx||0)*dt;e.y+=(e._vy||0)*dt}};
 
 /* ---------- WebRTC wiring ---------- */
 function mpWire(chan){chan.onopen=()=>{MP.on=true;MP.connected=true;mpStatus();
@@ -1305,7 +1386,7 @@ $('#btn-copy-offer').onclick=()=>copyText($('#ta-offer').value,$('#btn-copy-offe
 $('#btn-copy-answer').onclick=()=>copyText($('#ta-join-answer').value,$('#btn-copy-answer'));
 
 /* start-game broadcast + guest-aware role assignment hooks */
-MP.ents4start=()=>G.ents.map(e=>({id:e.id,name:e.name,ci:e.ci,isImp:e.isImp,isBot:e.isBot,hat:e.hat,pet:e.pet,x:Math.round(e.x),y:Math.round(e.y),stages:e.taskStages.map(s=>[s.x,s.y,s.room,s.game,s.label,s.si])}));
+MP.ents4start=()=>G.ents.map(e=>({id:e.id,name:e.name,ci:e.ci,isImp:e.isImp,isBot:e.isBot,hat:e.hat,pet:e.pet,sk:e.skin||0,x:Math.round(e.x),y:Math.round(e.y),stages:e.taskStages.map(s=>[s.x,s.y,s.room,s.game,s.label,s.si])}));
 const _startGame=startGame;
 startGame=function(){const S=G.settings;const guests=(MP.on&&MP.host)?MP.chans.filter(c=>c._id!=null&&c._info&&c.readyState==='open'):[];
   const guestsReady=guests;const _make=makeEnt;let gi=-1;
@@ -1367,15 +1448,190 @@ $('#btn-mp-off').onclick=()=>{Snd.click();MP.closeAll();$('#card-lan').classList
 
 $('#btn-lan-open').onclick=()=>{Snd.click();const w=window.open(location.href,'amongbots_guest_'+(MP.chans.length+1));if(!w)toast('Popup blocked — open this file in a new window and press Join there');else toast('Player window opened — tell them to press Join',1)};
 
+/* ================= FIREBASE: accounts, cloud saves, online rooms ================= */
+const FIREBASE_CONFIG={apiKey:"AIzaSyCYj37bOJK0yzAl6rC24ESOY-8Hkt_FgWc",authDomain:"amongbots-e717b.firebaseapp.com",projectId:"amongbots-e717b",storageBucket:"amongbots-e717b.firebasestorage.app",messagingSenderId:"660995184558",appId:"1:660995184558:web:c166ba432bb8f947f65a3f"};
+const FB_RULES=`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /rooms/{code} {
+      allow read, write: if request.auth != null;
+      match /{sub=**} { allow read, write: if request.auth != null; }
+    }
+  }
+}`;
+const FB={lib:null,app:null,auth:null,db:null,user:null,uid:null,loading:false,loadErr:null,
+  room:null,unsub:[],helloT:null,lastS:0,lastSnapT:0,snapIv:.45,watchT:null,_saveT:null,_rulesShown:false};
+
+FB.load=async function(){if(FB.lib||FB.loadErr)return FB.lib||null;if(FB.loading)return null;FB.loading=true;
+  try{const V='10.12.2';
+    const [appM,authM,fsM]=await Promise.all([
+      import('https://www.gstatic.com/firebasejs/'+V+'/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/'+V+'/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore.js')]);
+    FB.lib={app:appM,auth:authM,fs:fsM};
+    FB.app=appM.initializeApp(FIREBASE_CONFIG);
+    FB.db=fsM.getFirestore(FB.app);FB.auth=authM.getAuth(FB.app);
+    FB.auth.onAuthStateChanged(u=>{FB.user=u;FB.uid=u?u.uid:null;
+      if(u){FB.loadProfile()}else{if(FB._unsubP){FB._unsubP();FB._unsubP=null}}
+      FB.refreshUI()});
+  }catch(e){FB.loadErr='Could not reach Firebase (no internet?): '+e.message;FB.loading=false;FB.refreshUI();return null}
+  FB.loading=false;return FB.lib};
+
+/* ---------- accounts ---------- */
+function fbErr(e){const c=e&&e.code||'';const M={'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'That email already has an account — try Sign in.','auth/weak-password':'Password needs at least 6 characters.','auth/invalid-email':'That email address does not look right.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries — wait a minute and try again.','auth/operation-not-allowed':'Email accounts are not enabled in your Firebase console (Authentication → Sign-in method).'};
+  return M[c]||((e&&e.message)||'Something went wrong')}
+FB.signIn=async function(){Snd.init();Snd.click();const em=$('#in-email').value.trim(),pw=$('#in-pass').value;
+  const hint=$('#acc-hint');if(!em||pw.length<6){hint.textContent='Type your email and a password of 6+ characters.';return}
+  hint.textContent='Signing in...';
+  try{if(!await FB.load())throw new Error(FB.loadErr||'Firebase unavailable');
+    await FB.lib.auth.signInWithEmailAndPassword(FB.auth,em,pw);hint.textContent='';$('#in-pass').value='';toast('Signed in as '+em,1)}
+  catch(e){hint.textContent=fbErr(e)}};
+FB.signUp=async function(){Snd.init();Snd.click();const em=$('#in-email').value.trim(),pw=$('#in-pass').value;
+  const hint=$('#acc-hint');if(!em||pw.length<6){hint.textContent='Type your email and pick a password of 6+ characters.';return}
+  hint.textContent='Creating account...';
+  try{if(!await FB.load())throw new Error(FB.loadErr||'Firebase unavailable');
+    await FB.lib.auth.createUserWithEmailAndPassword(FB.auth,em,pw);hint.textContent='';$('#in-pass').value='';toast('Account created — welcome!',1)}
+  catch(e){hint.textContent=fbErr(e)}};
+FB.signOut=async function(){Snd.click();try{await FB.lib.auth.signOut(FB.auth)}catch(e){}toast('Signed out');FB.refreshUI()};
+FB.refreshUI=function(){const gu=$('#acc-guest'),us=$('#acc-user');if(!gu)return;
+  if(FB.user){gu.classList.add('hidden');us.classList.remove('hidden');
+    $('#acc-profile').innerHTML=`<b>${FB.user.email}</b><br>Coins: <b class="coins-val">${COS.coins}</b><br>Games: ${STATS.games||0} · Wins: ${STATS.wins||0} · Kills: ${STATS.kills||0} · Tasks: ${STATS.tasksDone||0}<br><span style="color:#8fa3c7">Your coins and items are saved online.</span>`}
+  else{gu.classList.remove('hidden');us.classList.add('hidden')}};
+$('#btn-signin').onclick=FB.signIn;$('#btn-signup').onclick=FB.signUp;$('#btn-signout').onclick=FB.signOut;
+$('#in-pass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();FB.signIn()}},{capture:true});
+
+/* ---------- cloud profile ---------- */
+FB.loadProfile=async function(){const {doc,getDoc,onSnapshot,setDoc}=FB.lib.fs;
+  try{const ref=doc(FB.db,'users',FB.uid);const snap=await getDoc(ref);
+    if(snap.exists()){const p=snap.data();
+      COS.coins=Math.max(COS.coins|0,p.coins|0);
+      COS.ownH=[...new Set([...(COS.ownH||[]),...(p.ownH||[])])].filter(i=>i<HATS.length);
+      COS.ownP=[...new Set([...(COS.ownP||[]),...(p.ownP||[])])].filter(i=>i<PETS.length);
+      COS.ownS=[...new Set([...(COS.ownS||[]),...(p.ownS||[])])].filter(i=>i<SKINS.length);
+      for(const k of['hat','pet','skin'])if(p[k]!=null&&!isNaN(p[k]))COS[k]=+p[k];
+      for(const k of['games','wins','losses','kills','tasksDone','meetings'])if(p[k]!=null)STATS[k]=Math.max(STATS[k]||0,p[k]);
+      saveCos();saveStats();if(G.state==='lobby')lobbySetup();renderCoins();UI.buildCosmetics&&UI.buildCosmetics();}
+    else await setDoc(ref,{coins:COS.coins,ownH:COS.ownH,ownP:COS.ownP,ownS:COS.ownS,hat:COS.hat,pet:COS.pet,skin:COS.skin,name:playerName(),upd:Date.now()});
+    FB._unsubP=onSnapshot(ref,s=>{const p=s.data();if(!p)return; /* other devices: follow the server */
+      if(p.coins!=null&&p.coins!==COS.coins){COS.coins=p.coins;renderCoins()}});}
+  catch(e){FB.permHint(e)}};
+FB.saveCosRemote=function(){if(!FB.user||!FB.lib)return;clearTimeout(FB._saveT);
+  FB._saveT=setTimeout(async()=>{try{const {doc,setDoc}=FB.lib.fs;
+    await setDoc(doc(FB.db,'users',FB.uid),{coins:COS.coins,ownH:COS.ownH,ownP:COS.ownP,ownS:COS.ownS,hat:COS.hat,pet:COS.pet,skin:COS.skin,name:playerName(),games:STATS.games,wins:STATS.wins,losses:STATS.losses,kills:STATS.kills,tasksDone:STATS.tasksDone,upd:Date.now()},{merge:true})}
+  catch(e){FB.permHint(e)}},900)};
+FB.permHint=function(e){if(e&&e.code==='permission-denied'&&!FB._rulesShown){FB._rulesShown=true;
+  const h=$('#acc-hint');if(h){h.innerHTML='<b style="color:#ff8f8f">Firestore rules are locked.</b> Fix (one time): open <a href="https://console.firebase.google.com/project/amongbots-e717b/firestore/rules" target="_blank" style="color:#7fe3d4">console.firebase.google.com</a> → Firestore Database → Rules, delete what is there, paste this, press Publish:<textarea rows="9" readonly onclick="this.select()"></textarea>';
+    h.querySelector('textarea').value=FB_RULES;}
+  const f=$('#fb-hint');if(f&&f.textContent.indexOf('rules')<0)f.textContent='Firestore rules locked — see the Account tab for the one-time fix.'}};
+
+/* ---------- online rooms (Firestore transport) ---------- */
+FB.code5=async function(){const {doc,getDoc}=FB.lib.fs;
+  for(let i=0;i<10;i++){const c=String(10000+Math.floor(Math.random()*90000));
+    try{const s=await getDoc(doc(FB.db,'rooms',c));if(!s.exists())return c}catch(e){FB.permHint(e);return null}}
+  return null};
+FB.hostRoom=async function(){Snd.init();Snd.click();const hint=$('#fb-hint');
+  if(!FB.user){hint.innerHTML='You need an account first — open the <b>Account</b> tab, sign in, then come back.';return}
+  if(!await FB.load()){hint.textContent=FB.loadErr||'Firebase unavailable';return}
+  hint.textContent='Creating room...';
+  const code=await FB.code5();if(!code){hint.innerHTML='Room codes are blocked — do the <b>one-time Firebase rules setup</b> (Account tab shows exactly what to paste, or see firebase-rules.txt).';return}
+  const {doc,setDoc,collection,onSnapshot,serverTimestamp,query,where,orderBy,limit,getDocs,deleteDoc}=FB.lib.fs;
+  try{await setDoc(doc(FB.db,'rooms',code),{host:FB.uid,st:'lobby',upd:serverTimestamp()})}
+  catch(e){FB.permHint(e);hint.textContent='Room blocked by Firebase rules — one-time fix in the Account tab.';return}
+  MP.closeAll();FB.teardown();
+  FB.room=code;MP.fb=true;MP.on=true;MP.host=true;MP.guest=false;
+  $('#card-fb').classList.add('on');$('#btn-mp-off').classList.remove('hidden');
+  hint.innerHTML='Room code: <b style="font-size:22px;color:#ffe66d;letter-spacing:3px">'+code+'</b> — friends: Account tab sign-in → Play Together → type the code → Join.';
+  mpStatus('Room '+code+' created — waiting for players...');
+  try{const stale=await getDocs(query(collection(FB.db,'rooms'),where('upd','<',new Date(Date.now()-2*3600*1000)),orderBy('upd'),limit(5)));
+    stale.forEach(async d=>{try{await deleteDoc(d.ref)}catch(e){}})}catch(e){}
+  FB.roomUpd=setInterval(()=>{try{setDoc(doc(FB.db,'rooms',code),{upd:serverTimestamp()},{merge:true})}catch(e){}},25000);
+  FB.unsub.push(onSnapshot(collection(FB.db,'rooms',code,'inbox'),snap=>{
+    for(const ch of snap.docChanges()){if(ch.type==='removed')continue;const d=ch.doc.data();
+      if(d&&d.d){FB.route(ch.doc.id,d.d)};if(d&&d.left)FB.dropChan(ch.doc.id)}}));
+  FB.unsub.push(onSnapshot(collection(FB.db,'rooms',code,'evs'),snap=>{
+    for(const ch of snap.docChanges()){if(ch.type!=='added')continue;const d=ch.doc.data();
+      if(d&&d.d&&d.uid)FB.route(d.uid,d.d);
+      try{deleteDoc(d.ref)}catch(e){}}}));
+  FB.watchT=setInterval(()=>FB.hostWatch(),15000);
+  toast('Room '+code+' created',1)};
+FB.joinRoom=async function(){Snd.init();Snd.click();const hint=$('#fb-hint');const code=($('#in-fb-code').value||'').trim();
+  if(!/^\d{5}$/.test(code)){hint.textContent='Type the 5-digit room code the host gave you.';return}
+  if(!FB.user){hint.innerHTML='You need an account first — open the <b>Account</b> tab, sign in, then come back.';return}
+  if(!await FB.load()){hint.textContent=FB.loadErr||'Firebase unavailable';return}
+  hint.textContent='Joining room '+code+'...';
+  const {doc,getDoc,onSnapshot,collection,addDoc,serverTimestamp}=FB.lib.fs;
+  let ex;try{ex=await getDoc(doc(FB.db,'rooms',code))}catch(e){FB.permHint(e);hint.textContent='Room list blocked — one-time fix in the Account tab.';return}
+  if(!ex.exists()){hint.textContent='No game found with code '+code+' — check the digits.';return}
+  MP.closeAll();FB.teardown();
+  FB.room=code;MP.fb=true;MP.on=true;MP.guest=true;MP.host=false;
+  $('#card-fb').classList.add('on');$('#btn-mp-off').classList.remove('hidden');
+  hint.textContent='Connected to room '+code+' — waiting for the host to start...';
+  mpStatus('Room '+code+' — waiting for the host to press Play');
+  FB.unsub.push(onSnapshot(doc(FB.db,'rooms',code,'out',FB.uid),s=>{const d=s.data();if(!d||!d.d)return;
+    const t=performance.now();if(FB.lastSnapT)FB.snapIv=Math.min(2,Math.max(.2,(t-FB.lastSnapT)/1000));FB.lastSnapT=t;FB.lastS=t;
+    try{MP.apply(JSON.parse(d.d))}catch(e){}}));
+  FB.helloT=setInterval(async()=>{if(!MP.fb)return;try{await addDoc(collection(FB.db,'rooms',code,'evs'),{d:JSON.stringify({t:'hello'}),uid:FB.uid,upd:serverTimestamp()})}catch(e){FB.permHint(e)}},1200);
+  setTimeout(()=>{if(FB.helloT&&!FB.lastS)hint.textContent='Still waiting... make sure the host pressed "Host a room" and is signed in.'},9000)};
+
+/* host: route an incoming message from a guest uid */
+FB.route=function(uid,str){let o;try{o=JSON.parse(str)}catch(e){return}
+  let ch=MP.chans.find(c=>c._fb===uid);
+  if(o.t==='hello'){
+    if(!ch){ch={readyState:'open',_fb:uid,_id:null,_info:null,_seen:performance.now(),send:x=>FB.toGuest(uid,x)};
+      MP.chans.push(ch);ch._id=nextId++;try{ch.send(JSON.stringify({t:'welcome',id:ch._id}))}catch(e){}}
+    return}
+  if(!ch)return;
+  ch._seen=performance.now();MP.hostMsg(ch,o);
+  if(o.t==='hi'&&G.state!=='lobby'&&G.ents.length&&G.player){ /* late joiner: resend the game state */
+    setTimeout(()=>{try{ch.send(JSON.stringify({t:'start',you:ch._id,ents:MP.ents4start(),total:G.total,o2code:G.o2code,time:G.time}))}catch(e){}},150)}};
+FB.toGuest=function(uid,json){if(!FB.room)return;const {doc,setDoc,serverTimestamp}=FB.lib.fs;
+  setDoc(doc(FB.db,'rooms',FB.room,'out',uid),{d:json,upd:serverTimestamp()},{merge:true}).catch(e=>FB.permHint(e))};
+FB.toHost=async function(msg){if(!FB.room||!FB.lib)return;const str=JSON.stringify(msg);
+  const {doc,setDoc,collection,addDoc,serverTimestamp}=FB.lib.fs;
+  try{
+    if(msg.t==='in'||msg.t==='ping'){await setDoc(doc(FB.db,'rooms',FB.room,'inbox',FB.uid),{d:str,upd:serverTimestamp()},{merge:true})}
+    else await addDoc(collection(FB.db,'rooms',FB.room,'evs'),{d:str,uid:FB.uid,upd:serverTimestamp()})}
+  catch(e){FB.permHint(e)}};
+FB.hostWatch=function(){const now=performance.now();
+  for(const ch of [...MP.chans]){if(!ch._fb)continue;
+    if(now-ch._seen>40000)FB.dropChan(ch._fb)}};
+FB.dropChan=function(uid){const {doc,deleteDoc}=FB.lib?FB.lib.fs:{doc:null,deleteDoc:null};
+  const ch=MP.chans.find(c=>c._fb===uid);if(!ch)return;
+  const nm=ch._info?ch._info.name:'A player';
+  MP.chans=MP.chans.filter(c=>c!==ch);MP.peers=MP.chans.filter(c=>c._info).map(c=>c._info);markTaken();mpStatus();
+  MP.broadcast({t:'lobby',players:MP.peers});toast(nm+' left the room');
+  if(FB.lib&&FB.room)try{deleteDoc(doc(FB.db,'rooms',FB.room,'inbox',uid))}catch(e){}};
+FB.guestWatch=function(){ /* guests: detect a dead host */
+  if(!MP.fb||!FB.lastS){if(!FB.lastS)FB.lastS=performance.now();return}
+  if(performance.now()-FB.lastS>9000&&!FB._lost){FB._lost=true;toast('Lost connection to the host');
+    setTimeout(()=>{if(FB._lost)MP.closeAll()},1500)}};
+FB.teardown=function(){for(const u of FB.unsub)try{u()}catch(e){}FB.unsub=[];
+  if(FB.roomUpd)clearInterval(FB.roomUpd);FB.roomUpd=null;
+  if(FB.helloT)clearInterval(FB.helloT);FB.helloT=null;
+  if(FB.watchT)clearInterval(FB.watchT);FB.watchT=null;
+  const room=FB.room;FB.room=null;MP.fb=false;FB._lost=false;FB.lastS=0;FB.snapIv=.45;
+  $('#card-fb')&&$('#card-fb').classList.remove('on');
+  if(room&&FB.lib&&FB.user){const {doc,deleteDoc,collection,getDocs}=FB.lib.fs;
+    getDocs(collection(FB.db,'rooms',room,'inbox')).then(s=>s.forEach(d=>{try{deleteDoc(d.ref)}catch(e){}})).catch(()=>{});
+    getDocs(collection(FB.db,'rooms',room,'out')).then(s=>s.forEach(d=>{try{deleteDoc(d.ref)}catch(e){}})).catch(()=>{});
+    getDocs(collection(FB.db,'rooms',room,'evs')).then(s=>s.forEach(d=>{try{deleteDoc(d.ref)}catch(e){}})).catch(()=>{});
+    try{deleteDoc(doc(FB.db,'rooms',room))}catch(e){}}};
+const _mpCloseAll=MP.closeAll;MP.closeAll=function(){FB.teardown();_mpCloseAll()};
+$('#btn-fb-host').onclick=()=>FB.hostRoom();
+$('#btn-fb-join').onclick=()=>FB.joinRoom();
+
 /* ================= LOBBY ================= */
 const lc=$('#lobby-canvas'),lg=lc.getContext('2d');
 const lobby={ents:[],t:0};
 if(COS.col!=null&&COLORS[COS.col])playerColor=COS.col;
 function lobbySetup(){const n=G.settings.crew,used=new Set([playerColor]),names=shuffle(BOT_NAMES.slice());
-  lobby.ents=[{col:COLORS[playerColor][1],hat:COS.hat,pet:COS.pet,me:true,x:.5,y:.66,tx:.5,ty:.66,w:1}];
+  lobby.ents=[{col:COLORS[playerColor][1],hat:COS.hat,pet:COS.pet,skin:COS.ownS.includes(COS.skin)?COS.skin:0,me:true,x:.5,y:.66,tx:.5,ty:.66,w:1}];
   const guests=(MP.on&&MP.host)?MP.chans.filter(c=>c._info):[];
-  guests.forEach((c,i)=>{lobby.ents.push({col:COLORS[c._info.col%COLORS.length][1],hat:c._info.hat,pet:c._info.pet,name:c._info.name,x:.3,y:.5,tx:.3,ty:.5,w:1,me:false})});
-  for(let i=0;i<n-1-guests.length;i++){let ci,gd=0;do{ci=Math.random()*COLORS.length|0}while(used.has(ci)&&++gd<COLORS.length);used.add(ci);const row=(i/2|0);lobby.ents.push({col:COLORS[ci][1],hat:Math.random()<.5?1+Math.random()*(HATS.length-1)|0:0,pet:Math.random()<.25?1+Math.random()*(PETS.length-1)|0:0,name:names[i],x:.5,tx:.5,y:.3,ty:.3,w:0})}}
+  guests.forEach((c,i)=>{lobby.ents.push({col:COLORS[c._info.col%COLORS.length][1],hat:c._info.hat,pet:c._info.pet,skin:c._info.skin||0,name:c._info.name,x:.3,y:.5,tx:.3,ty:.5,w:1,me:false})});
+  for(let i=0;i<n-1-guests.length;i++){let ci,gd=0;do{ci=Math.random()*COLORS.length|0}while(used.has(ci)&&++gd<COLORS.length);used.add(ci);const row=(i/2|0);lobby.ents.push({col:COLORS[ci][1],hat:Math.random()<.5?1+Math.random()*(HATS.length-1)|0:0,pet:Math.random()<.25?1+Math.random()*(PETS.length-1)|0:0,skin:Math.random()<.4?1+Math.random()*(SKINS.length-1)|0:0,name:names[i],x:.5,tx:.5,y:.3,ty:.3,w:0})}}
 function renderLobby(t){const r=lc.parentElement.getBoundingClientRect();lc.width=r.width*DPR;lc.height=r.height*DPR;lg.setTransform(DPR,0,0,DPR,0,0);const w=r.width,h=r.height;lobby.t=t;
   const bg=lg.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a0d1a');bg.addColorStop(1,'#141a2e');lg.fillStyle=bg;lg.fillRect(0,0,w,h);
   for(const s of STARS){lg.fillStyle=`rgba(255,255,255,${.3+.5*Math.sin(t*1.5+s[3]*20)})`;lg.fillRect(s[0]*w,s[1]*h,s[2],s[2])}
@@ -1383,7 +1639,7 @@ function renderLobby(t){const r=lc.parentElement.getBoundingClientRect();lc.widt
   lg.fillStyle='#3a4160';rr(lg,w*.2,h*.05,w*.6,h*.12,30);lg.fill();lg.strokeStyle='#55648a';lg.lineWidth=4;lg.stroke();
   const sorted=lobby.ents.slice().sort((a,b)=>a.y-b.y);
   for(const e of sorted){if(!e.w){e.tx=rnd(.14,.86);e.ty=rnd(.3,.62);e.w=1}if(Math.random()<.004){e.tx=rnd(.14,.86);e.ty=rnd(.3,.62)}const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d>.005){e.x+=dx*.012;e.y+=dy*.012;e.ph=(e.ph||0)+.04;e.face=dx>0?1:-1}else e.ph=-1;
-    const x=e.x*w,y=e.y*h,s=clamp(w/900,.55,1.2)*(e.me?1.35:1);drawBean(lg,x,y,e.col,e.face||1,'side',e.ph||-1,{scale:s,hat:e.hat});if(e.pet)drawPet(lg,x-(e.face||1)*46*s,y+10*s,e.pet,t,e.face||1);
+    const x=e.x*w,y=e.y*h,s=clamp(w/900,.55,1.2)*(e.me?1.35:1);drawBean(lg,x,y,e.col,e.face||1,'side',e.ph||-1,{scale:s,hat:e.hat,skin:e.skin||0});if(e.pet)drawPet(lg,x-(e.face||1)*46*s,y+10*s,e.pet,t,e.face||1);
     if(e.me){lg.font=`700 ${16*s}px Fredoka, Arial`;lg.textAlign='center';lg.lineWidth=4;lg.strokeStyle='#000';lg.strokeText('YOU',x,y-90*s);lg.fillStyle='#ffe66d';lg.fillText('YOU',x,y-90*s)}else if(e.name){lg.font=`600 ${11*s}px Fredoka, Arial`;lg.textAlign='center';lg.lineWidth=3;lg.strokeStyle='#000';lg.strokeText(e.name,x,y-84*s);lg.fillStyle='#cfe3ff';lg.fillText(e.name,x,y-84*s)}}
   const guests=(MP.on&&MP.host)?MP.chans.filter(c=>c._info).length:0;lg.fillStyle='rgba(255,255,255,.7)';lg.font=`600 ${clamp(13,w/70,16)}px Fredoka, Arial`;lg.textAlign='center';
   lg.fillText(`${G.settings.crew} crew · ${G.settings.imps} impostor${G.settings.imps>1?'s':''}${guests?` · ${guests} friend${guests>1?'s':''} connected`:''} · bots fill the rest`,w/2,h-12)}
@@ -1392,7 +1648,7 @@ function renderLobby(t){const r=lc.parentElement.getBoundingClientRect();lc.widt
 function buildSwatches(){const box=$('#swatches');box.innerHTML='';COLORS.forEach((c,i)=>{const b=document.createElement('div');b.className='sw'+(i===playerColor?' sel':'');b.style.background=c[1];b.title=c[0];b.onclick=()=>{Snd.init();Snd.click();playerColor=i;COS.col=i;saveCos();buildSwatches();lobbySetup()};box.appendChild(b)})}
 buildSwatches();lobbySetup();
 $('#sel-crew').onchange=e=>{G.settings.crew=+e.target.value;lobbySetup()};$('#sel-imp').onchange=e=>{G.settings.imp=+e.target.value;G.settings.imps=+e.target.value;lobbySetup()};$('#sel-role').onchange=e=>{G.settings.role=e.target.value};
-document.querySelectorAll('#lobby-tabs .tab').forEach(b=>b.onclick=()=>{Snd.init();Snd.click();document.querySelectorAll('#lobby-tabs .tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));$('#pane-'+b.dataset.tab).classList.add('on')});
+document.querySelectorAll('#lobby-tabs .tab').forEach(b=>b.onclick=()=>{Snd.init();Snd.click();if(b.dataset.tab==='locker')UI.buildCosmetics();if(b.dataset.tab==='account')FB.refreshUI();document.querySelectorAll('#lobby-tabs .tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));$('#pane-'+b.dataset.tab).classList.add('on')});
 $('#btn-how').onclick=()=>{Snd.init();$('#how').classList.remove('hidden')};
 $('#btn-play').onclick=()=>{Snd.init();Snd.click();if(MP.on&&MP.guest){toast('Wait for the host to start');return}if(MP.on&&MP.host&&MP.chans.some(c=>c.readyState==='connecting'))toast('A guest is still connecting...',1);G.settings.crew=+$('#sel-crew').value;G.settings.imps=+$('#sel-imp').value;G.settings.role=$('#sel-role').value;$('#lobby').classList.add('hidden');startGame()};
 UI.buildSettings();UI.buildCosmetics();UI.buildStats();UI.buildNotes();mpStatus();markTaken();
